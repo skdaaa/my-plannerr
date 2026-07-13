@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>✿ Мой планер</title>
+
+<!-- PWA / iPhone поддержка -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Планер ✿">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1e1228">
+<meta name="description" content="Мой аниме-планер">
+
+<!-- иконка для iPhone (розовая сакура) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231e1228'/%3E%3Ccircle cx='90' cy='90' r='50' fill='%23f2a7c3' opacity='.15'/%3E%3Ctext x='90' y='115' text-anchor='middle' font-size='80'%3E🌸%3C/text%3E%3C/svg%3E">
+
+<!-- splash screen цвет -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@300;400;700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf6f0;--bg2:#fff9f5;--bg3:#fef3ec;
+  --ink:#1e1228;--ink2:#3d2b4a;--ink3:#7a5f8a;--ink4:#c0a8d0;--ink5:#e0d0ec;
+  --s:#f2a7c3;--sd:#c9728e;--sl:#fce8f0;--sp:#fdf3f8;
+  --lav:#c4b0e8;--lavl:#f0ebfb;
+  --teal:#7ac5c0;--teall:#e0f5f4;
+  --gold:#e0a84a;--goldl:#fdf0d5;
+  --mint:#a8d5b0;--mintl:#e8f5eb;
+  --red:#e8706a;
+  --sidebar:#1e1228;
+  --sb-w:220px;
+  --r:14px;--rs:8px;
+  --border:rgba(242,167,195,0.16);
+  --border2:rgba(242,167,195,0.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{height:100%;height:-webkit-fill-available;}
+html,body{overflow:hidden;}
+body{
+  font-family:'M PLUS Rounded 1c',sans-serif;background:var(--bg);color:var(--ink);font-size:13px;
+  -webkit-tap-highlight-color:transparent;
+  /* iPhone: запрет bounce-скролла */
+  overscroll-behavior:none;
+  -webkit-overflow-scrolling:touch;
+  /* fullscreen без строки браузера */
+  min-height:100vh;
+  min-height:-webkit-fill-available;
+  /* safe area для чёлки и кнопки Home */
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+  padding-left:env(safe-area-inset-left);
+  padding-right:env(safe-area-inset-right);
+}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+input,textarea,select{font-family:inherit;-webkit-appearance:none;border-radius:0;}
+/* скролл на iOS */
+.content{-webkit-overflow-scrolling:touch;}
+/* убираем zoom при фокусе на инпуте */
+input,textarea,select{font-size:16px!important;}
+
+/* аниме фон */
+.anime-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.anime-bg-gradient{position:absolute;inset:0;background:linear-gradient(135deg,#fdf0f8 0%,#f8f0fd 25%,#f0f6fd 50%,#f8fdf0 75%,#fdf0f8 100%);background-size:400% 400%;animation:bgShift 18s ease infinite;}
+@keyframes bgShift{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+/* аниме иллюстрации — SVG декор по углам */
+.anime-bg-deco{position:absolute;pointer-events:none;opacity:.13;}
+.anime-bg-deco.tl{top:-10px;left:-10px;width:340px;}
+.anime-bg-deco.br{bottom:-10px;right:-10px;width:300px;transform:rotate(180deg);}
+.anime-bg-deco.tr{top:0;right:0;width:220px;opacity:.08;}
+/* узор поверх */
+.anime-bg-pattern{position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='52' height='52' viewBox='0 0 52 52' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23f2a7c3' stroke-width='0.3' opacity='0.18'%3E%3Ccircle cx='26' cy='26' r='10'/%3E%3Ccircle cx='26' cy='26' r='4'/%3E%3Cline x1='16' y1='26' x2='36' y2='26'/%3E%3Cline x1='26' y1='16' x2='26' y2='36'/%3E%3Cline x1='19' y1='19' x2='33' y2='33'/%3E%3Cline x1='33' y1='19' x2='19' y2='33'/%3E%3C/g%3E%3C/svg%3E") repeat;}
+
+.petals{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.petal{position:absolute;opacity:0;animation:fall linear infinite;font-size:12px;}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:.6;}100%{transform:translateY(105vh) rotate(380deg);opacity:0;}}
+
+/* APP */
+.app{position:relative;z-index:1;display:flex;height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sb-w);min-width:var(--sb-w);flex-shrink:0;
+  background:#0d0818;
+  display:flex;flex-direction:column;overflow:hidden;
+  border-right:1px solid rgba(242,167,195,0.2);position:relative;transition:transform .3s;
+}
+/* аниме-арт фон сайдбара */
+.sidebar-anime-bg{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,
+    #1a0e2e 0%,
+    #2d1548 8%,
+    #3d1a5a 15%,
+    #5c2a6e 22%,
+    #8b3a6e 30%,
+    #c4506a 38%,
+    #e8784a 46%,
+    #f0a855 54%,
+    #e88840 62%,
+    #c45a35 70%,
+    #7a2a2a 80%,
+    #1a0a1a 92%,
+    #0d0818 100%
+  );
+}
+/* звёзды */
+.sidebar-anime-bg::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:35%;
+  background:
+    radial-gradient(1px 1px at 15% 8%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1px 1px at 28% 5%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 42% 12%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 58% 4%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 72% 9%, rgba(255,255,255,0.9) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 85% 6%, rgba(255,255,255,0.7) 0%, transparent 100%),
+    radial-gradient(1px 1px at 8% 18%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 50% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 15%, rgba(255,255,255,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 35% 25%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 65% 22%, rgba(255,255,255,0.5) 0%, transparent 100%);
+}
+/* луна */
+.sidebar-anime-bg::after{
+  content:'';position:absolute;top:6%;left:50%;transform:translateX(-50%);
+  width:36px;height:36px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%, #fff9e0, #f5e090 40%, #e8c84a 70%, #d4a820);
+  box-shadow:0 0 20px 8px rgba(248,220,100,0.35), 0 0 40px 20px rgba(248,200,80,0.15);
+}
+/* сайдбар SVG арт — на всю высоту */
+.sb-art{position:absolute;top:0;bottom:0;left:0;right:0;height:100%;pointer-events:none;z-index:1;}
+/* затемнение для читаемости — лёгкое, чтобы арт был виден */
+.sb-content-overlay{
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(13,8,24,0.62) 0%,
+    rgba(13,8,24,0.38) 18%,
+    rgba(13,8,24,0.18) 38%,
+    rgba(13,8,24,0.22) 52%,
+    rgba(13,8,24,0.50) 68%,
+    rgba(13,8,24,0.80) 82%,
+    rgba(13,8,24,0.92) 100%
+  );
+}
+.sidebar>*:not(.sidebar-anime-bg):not(.sb-art):not(.sb-content-overlay){position:relative;z-index:3;}
+.sidebar::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(242,167,195,0.8),rgba(196,176,232,0.8),transparent);z-index:10;}
+
+.sb-logo{padding:18px 16px 12px;border-bottom:1px solid rgba(242,167,195,0.15);}
+.sb-logo-row{display:flex;align-items:center;gap:9px;margin-bottom:3px;}
+.sb-name{font-size:14px;font-weight:800;color:#fce8f0;text-shadow:0 1px 8px rgba(0,0,0,0.5);}
+.sb-tagline{font-size:10px;color:rgba(242,167,195,0.55);font-weight:300;}
+
+.sb-clock{margin:8px 10px 4px;padding:12px 14px;background:rgba(13,8,24,0.55);border:1px solid rgba(242,167,195,0.18);border-radius:var(--r);text-align:center;backdrop-filter:blur(6px);}
+.sb-time{font-family:'Zen Kaku Gothic New',sans-serif;font-size:28px;font-weight:700;color:#fce8f0;letter-spacing:.05em;line-height:1;text-shadow:0 0 20px rgba(242,167,195,0.4);}
+.sb-date{font-size:10px;color:rgba(242,167,195,0.65);margin-top:5px;}
+.sb-day{font-size:9px;color:rgba(242,167,195,0.4);margin-top:1px;}
+
+.sb-quote{margin:5px 10px;padding:9px 11px;background:rgba(13,8,24,0.5);border-left:2px solid rgba(242,167,195,0.35);border-radius:0 var(--rs) var(--rs) 0;font-size:10px;color:rgba(252,232,240,0.6);line-height:1.5;font-style:italic;backdrop-filter:blur(4px);}
+.sb-quote-a{font-style:normal;color:rgba(242,167,195,0.45);font-size:9px;margin-top:3px;}
+
+.nav-grp{padding:7px 0 1px;}
+.nav-lbl{font-size:9px;letter-spacing:.12em;color:rgba(242,167,195,0.3);padding:0 16px 4px;text-transform:uppercase;font-weight:700;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 16px;color:rgba(252,232,240,0.5);font-size:12px;font-weight:400;transition:all .15s;border:none;background:none;width:100%;text-align:left;position:relative;}
+.nav-item:hover{color:rgba(252,232,240,0.9);background:rgba(242,167,195,0.1);}
+.nav-item.active{color:#fce8f0;background:rgba(242,167,195,0.14);text-shadow:0 0 12px rgba(242,167,195,0.3);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:2px;background:linear-gradient(180deg,var(--s),var(--lav));border-radius:0 2px 2px 0;box-shadow:0 0 8px rgba(242,167,195,0.6);}
+.nav-icon{width:16px;height:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:rgba(242,167,195,0.22);color:var(--s);font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:16px;text-align:center;}
+
+.sb-cal{margin:auto 10px 10px;padding:11px;background:rgba(13,8,24,0.55);border:1px solid rgba(242,167,195,0.12);border-radius:var(--r);backdrop-filter:blur(6px);}
+.sb-cal-title{font-size:11px;color:rgba(242,167,195,0.55);font-weight:700;margin-bottom:7px;text-align:center;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center;}
+.cal-dow{font-size:8px;color:rgba(242,167,195,0.28);padding:2px 0;font-weight:600;}
+.cal-d{font-size:9px;color:rgba(252,232,240,0.32);padding:3px 1px;border-radius:4px;cursor:pointer;transition:all .12s;}
+.cal-d.today{background:rgba(242,167,195,0.28);color:var(--s);font-weight:800;box-shadow:0 0 6px rgba(242,167,195,0.3);}
+.cal-d.other{color:rgba(252,232,240,0.12);}
+.cal-d.has-event{position:relative;}
+.cal-d.has-event::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:3px;height:3px;background:var(--s);border-radius:50%;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;background:rgba(253,246,240,0.96);border-bottom:1px solid var(--border);backdrop-filter:blur(10px);flex-shrink:0;gap:10px;}
+.tb-left{display:flex;align-items:center;gap:11px;min-width:0;}
+.tb-icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tb-title{font-size:16px;font-weight:800;color:var(--ink);white-space:nowrap;}
+.tb-sub{font-size:10px;color:var(--ink3);margin-top:1px;font-weight:300;}
+.tb-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.tb-timew{padding:5px 12px;background:var(--sl);border:1px solid var(--border2);border-radius:var(--rs);}
+.tb-timew .t{font-family:'Zen Kaku Gothic New',sans-serif;font-size:15px;font-weight:700;color:var(--ink);line-height:1;}
+.tb-timew .d{font-size:9px;color:var(--ink3);margin-top:2px;}
+.add-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:30px;background:linear-gradient(135deg,var(--s),var(--sd));color:white;border:none;font-size:12px;font-weight:800;box-shadow:0 4px 14px rgba(242,167,195,0.35);transition:all .18s;white-space:nowrap;}
+.add-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(242,167,195,0.45);}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:20px 24px;scroll-behavior:smooth;}
+.content::-webkit-scrollbar{width:3px;}
+.content::-webkit-scrollbar-thumb{background:rgba(242,167,195,0.2);border-radius:2px;}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sd);display:flex;align-items:center;gap:8px;margin-bottom:12px;margin-top:22px;}
+.sec-lbl:first-child{margin-top:0;}
+.sec-lbl::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent);}
+
+/* ─ DASHBOARD ─ */
+.dash-banner{background:linear-gradient(135deg,#1e1228,#2d1a3a);border-radius:var(--r);padding:18px 22px;margin-bottom:16px;position:relative;overflow:hidden;border:1px solid rgba(242,167,195,0.2);animation:pop .3s ease;}
+.dash-banner::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(242,167,195,0.1),transparent);border-radius:50%;}
+.dash-banner::after{content:'';position:absolute;bottom:-30px;left:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(196,176,232,0.08),transparent);border-radius:50%;}
+.dash-q{font-size:12px;color:rgba(252,232,240,0.6);line-height:1.65;font-style:italic;margin-bottom:10px;position:relative;z-index:1;}
+.dash-big-time{font-family:'Zen Kaku Gothic New',sans-serif;font-size:40px;font-weight:700;color:#fce8f0;letter-spacing:.04em;line-height:1;position:relative;z-index:1;}
+.dash-big-date{font-size:11px;color:rgba(242,167,195,0.55);margin-top:5px;position:relative;z-index:1;}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:16px;}
+.stat-card{background:white;border-radius:var(--r);padding:14px;border:1px solid var(--border);animation:pop .3s ease;position:relative;overflow:hidden;text-align:center;}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+.stat-card:nth-child(1)::after{background:linear-gradient(90deg,var(--s),var(--lav));}
+.stat-card:nth-child(2)::after{background:linear-gradient(90deg,var(--lav),var(--teal));}
+.stat-card:nth-child(3)::after{background:linear-gradient(90deg,var(--teal),var(--mint));}
+.stat-card:nth-child(4)::after{background:linear-gradient(90deg,var(--gold),var(--s));}
+.stat-n{font-family:'Zen Kaku Gothic New',sans-serif;font-size:28px;font-weight:700;line-height:1;}
+.stat-l{font-size:10px;color:var(--ink3);margin-top:4px;font-weight:300;}
+
+/* кольца прогресса */
+.rings-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.ring-card{background:white;border-radius:var(--r);padding:16px 14px;border:1px solid var(--border);display:flex;align-items:center;gap:14px;animation:pop .3s ease;}
+.ring-wrap{position:relative;width:60px;height:60px;flex-shrink:0;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Zen Kaku Gothic New',sans-serif;font-size:13px;font-weight:700;color:var(--ink);}
+.ring-info{}
+.ring-title{font-size:12px;font-weight:700;color:var(--ink);line-height:1.3;margin-bottom:3px;}
+.ring-sub{font-size:10px;color:var(--ink3);font-weight:300;}
+.ring-tag{display:inline-block;font-size:9px;padding:1px 7px;border-radius:20px;margin-top:5px;font-weight:700;}
+
+/* задачи дашборда */
+.dash-tasks{display:flex;flex-direction:column;gap:6px;}
+.dtask{display:flex;align-items:center;gap:10px;background:white;border-radius:var(--rs);padding:10px 14px;border:1px solid var(--border);transition:all .15s;animation:pop .25s ease;cursor:pointer;}
+.dtask:hover{border-color:var(--border2);transform:translateX(2px);}
+.dtask-check{width:18px;height:18px;min-width:18px;border-radius:50%;border:1.5px solid rgba(242,167,195,.4);display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;}
+.dtask-check.done{background:var(--s);border-color:var(--s);}
+.dtask-name{flex:1;font-size:13px;color:var(--ink);transition:all .2s;}
+.dtask-name.done{text-decoration:line-through;color:var(--ink4);}
+.dtask-tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700;flex-shrink:0;}
+.dtask-due{font-size:10px;color:var(--ink3);flex-shrink:0;}
+
+/* ─ НЕДЕЛЯ ─ */
+.week-outer{overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
+.week-outer::-webkit-scrollbar{height:3px;}
+.week-outer::-webkit-scrollbar-thumb{background:rgba(242,167,195,.2);border-radius:2px;}
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:8px;min-width:910px;}
+.wday{background:white;border-radius:var(--r);border:1px solid var(--border);overflow:hidden;animation:pop .3s ease;display:flex;flex-direction:column;}
+.wday.today{border-color:var(--s);background:var(--sp);}
+.wday-hdr{padding:10px 10px 8px;border-bottom:1px solid var(--border);}
+.wday-name{font-size:11px;font-weight:700;color:var(--ink2);}
+.wday-num{font-size:22px;font-weight:800;color:var(--ink);line-height:1;margin-top:1px;}
+.wday.today .wday-name{color:var(--sd);}
+.wday.today .wday-num{color:var(--sd);}
+.wday-body{padding:6px 8px;flex:1;display:flex;flex-direction:column;gap:4px;min-height:80px;}
+.wtask{background:var(--sl);border:1px solid var(--border2);border-radius:6px;padding:5px 8px;font-size:11px;color:var(--ink2);cursor:pointer;transition:all .15s;line-height:1.3;position:relative;animation:pop .2s ease;}
+.wtask.done{opacity:.35;text-decoration:line-through;}
+.wtask:hover{border-color:var(--s);}
+.wtask-time{font-size:9px;color:var(--ink3);display:block;margin-top:2px;}
+.wtask-del{position:absolute;top:4px;right:5px;background:none;border:none;font-size:10px;color:var(--ink4);opacity:0;transition:opacity .15s;line-height:1;}
+.wtask:hover .wtask-del{opacity:1;}
+.wtask-del:hover{color:var(--red);}
+.wday-add{display:block;width:calc(100% - 16px);margin:4px 8px 8px;padding:5px;border:1px dashed rgba(242,167,195,.3);border-radius:6px;font-size:10px;color:var(--ink4);text-align:center;background:none;transition:all .15s;}
+.wday-add:hover{border-color:var(--s);color:var(--sd);}
+
+/* ─ ГОД ─ */
+.year-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.month-card{background:white;border-radius:var(--r);border:1px solid var(--border);padding:12px;animation:pop .25s ease;}
+.month-name{font-size:12px;font-weight:800;color:var(--ink);margin-bottom:8px;text-align:center;}
+.month-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center;}
+.mc-dow{font-size:8px;color:var(--ink4);padding:2px 0;font-weight:600;}
+.mc-d{font-size:9px;color:var(--ink2);padding:2px 0;border-radius:3px;cursor:pointer;transition:all .12s;line-height:1.4;}
+.mc-d:hover{background:var(--sl);}
+.mc-d.today{background:var(--s);color:white;font-weight:800;border-radius:50%;}
+.mc-d.other-m{color:var(--ink5);}
+.mc-d.has-ev{position:relative;}
+.mc-d.has-ev::after{content:'';position:absolute;bottom:0px;left:50%;transform:translateX(-50%);width:3px;height:3px;background:var(--sd);border-radius:50%;}
+.mc-d.weekend{color:var(--sd);}
+
+/* ─ ЦЕЛИ (карточки как на картинке) ─ */
+.goals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.goal-card{background:white;border-radius:var(--r);border:1px solid var(--border);overflow:hidden;animation:pop .3s ease;transition:all .2s;}
+.goal-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(180,120,150,0.1);border-color:var(--border2);}
+.goal-cover{height:90px;background:var(--sl);display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;overflow:hidden;}
+.goal-cover-img{width:100%;height:100%;object-fit:cover;}
+.goal-prog-bar{height:5px;background:rgba(242,167,195,0.12);}
+.goal-prog-fill{height:100%;background:linear-gradient(90deg,var(--s),var(--lav));transition:width .5s ease;}
+.goal-body{padding:12px 14px;}
+.goal-title{font-size:13px;font-weight:800;color:var(--ink);margin-bottom:8px;line-height:1.3;}
+.goal-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
+.goal-meta-item{background:var(--bg3);border-radius:var(--rs);padding:5px 8px;}
+.goal-meta-label{font-size:9px;color:var(--ink3);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px;}
+.goal-meta-val{font-size:11px;color:var(--ink2);font-weight:700;}
+.goal-pct{font-size:11px;font-weight:800;color:var(--sd);}
+.goal-steps{margin-top:8px;}
+.goal-step{display:flex;align-items:flex-start;gap:7px;padding:4px 0;font-size:11px;color:var(--ink2);border-bottom:1px solid var(--border);cursor:pointer;}
+.goal-step:last-child{border-bottom:none;}
+.goal-step-check{width:14px;height:14px;min-width:14px;border-radius:3px;border:1.5px solid rgba(242,167,195,.4);display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px;flex-shrink:0;}
+.goal-step-check.done{background:var(--s);border-color:var(--s);}
+.goal-step-name.done{text-decoration:line-through;color:var(--ink4);}
+.goal-del-btn{width:100%;padding:8px;border:none;background:none;color:var(--ink4);font-size:10px;cursor:pointer;transition:color .15s;font-family:inherit;}
+.goal-del-btn:hover{color:var(--red);}
+
+/* ─ ЗАМЕТКИ ─ */
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;}
+.note-card{background:white;border-radius:var(--r);padding:14px 16px;border:1px solid var(--border);transition:all .18s;position:relative;overflow:hidden;animation:pop .25s ease;}
+.note-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--s),var(--lav));}
+.note-card:hover{transform:translateY(-2px);border-color:var(--border2);box-shadow:0 6px 18px rgba(180,120,150,.09);}
+.note-tag-chip{display:inline-block;font-size:10px;padding:2px 9px;border-radius:20px;margin-bottom:8px;font-weight:700;background:var(--sl);color:var(--sd);}
+.note-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:5px;line-height:1.4;}
+.note-body{font-size:11px;color:var(--ink3);line-height:1.65;}
+.note-date{font-size:9px;color:var(--ink4);margin-top:9px;}
+.note-card .card-actions{position:absolute;top:10px;right:10px;display:none;gap:4px;}
+.note-card:hover .card-actions{display:flex;}
+.card-act-btn{background:none;border:none;cursor:pointer;font-size:11px;color:var(--ink4);padding:3px 5px;border-radius:4px;transition:all .15s;line-height:1;}
+.card-act-btn:hover{background:var(--sl);color:var(--sd);}
+.card-act-btn.del:hover{background:#fce8e8;color:var(--red);}
+
+/* ─ ДНЕВНИК ─ */
+.journal-entry{background:white;border-radius:var(--r);padding:16px 18px;margin-bottom:10px;border:1px solid var(--border);border-left:4px solid var(--s);animation:pop .25s ease;position:relative;background-image:repeating-linear-gradient(transparent,transparent 27px,rgba(242,167,195,0.05) 28px);background-position:0 34px;}
+.journal-entry:hover .note-del{display:block;}
+.j-date{font-size:10px;color:var(--sd);margin-bottom:6px;font-weight:700;display:flex;align-items:center;gap:5px;}
+.j-mood{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;margin-bottom:9px;background:var(--sl);color:var(--ink2);font-weight:700;}
+.j-text{font-size:13px;color:var(--ink2);line-height:1.75;white-space:pre-wrap;word-break:break-word;}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(30,18,40,.55);z-index:300;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);animation:fadeIn .2s ease;padding:16px;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-box{background:var(--bg);border-radius:var(--r);padding:26px;width:100%;max-width:440px;border:1px solid var(--border2);box-shadow:0 24px 60px rgba(30,18,40,.25);animation:slideUp .22s ease;max-height:90vh;overflow-y:auto;}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.modal-title{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:18px;}
+.form-f{margin-bottom:12px;}
+.form-f label{font-size:10px;color:var(--ink3);display:block;margin-bottom:4px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+.form-f input,.form-f textarea,.form-f select{width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--rs);background:white;color:var(--ink);font-size:13px;transition:border-color .15s;outline:none;resize:vertical;}
+.form-f input:focus,.form-f textarea:focus,.form-f select:focus{border-color:var(--s);}
+.form-f textarea{min-height:80px;}
+.form-f input[type=range]{padding:4px 0;border:none;background:none;accent-color:var(--s);}
+.form-f-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.modal-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+.btn-c{padding:8px 18px;border-radius:30px;border:1.5px solid var(--border2);background:transparent;color:var(--ink3);font-size:12px;font-weight:700;transition:all .15s;}
+.btn-c:hover{background:var(--sl);}
+.btn-s{padding:8px 20px;border-radius:30px;border:none;background:linear-gradient(135deg,var(--s),var(--sd));color:white;font-size:12px;font-weight:800;box-shadow:0 4px 12px rgba(242,167,195,.3);transition:all .15s;}
+.btn-s:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(242,167,195,.4);}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;z-index:999;background:var(--ink);color:#fce8f0;border-radius:30px;padding:9px 18px;font-size:12px;font-weight:700;box-shadow:0 8px 24px rgba(30,18,40,.25);animation:toastIn .25s ease,toastOut .25s ease 1.75s forwards;}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes toastOut{to{opacity:0;}}
+
+/* EMPTY */
+.empty-st{text-align:center;padding:50px 20px;}
+.empty-ic{font-size:32px;margin-bottom:10px;opacity:.2;}
+.empty-tx{font-size:12px;color:var(--ink3);}
+
+/* HAMBURGER */
+.ham{display:none;position:fixed;top:10px;left:10px;z-index:100;width:36px;height:36px;border-radius:var(--rs);background:var(--ink);border:1px solid rgba(242,167,195,.3);flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.ham span{display:block;width:16px;height:1.5px;background:var(--s);border-radius:1px;}
+.sb-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:49;}
+
+/* идеи */
+.ideas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;}
+.idea-card{background:white;border-radius:var(--r);padding:14px 16px;border:1px solid var(--border);transition:all .18s;position:relative;overflow:hidden;animation:pop .25s ease;}
+.idea-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--s));}
+.idea-card:hover{transform:translateY(-2px);border-color:var(--border2);}
+.idea-card .idea-actions{position:absolute;top:8px;right:8px;display:none;gap:4px;}
+.idea-card:hover .idea-actions{display:flex;}
+.idea-act-btn{background:none;border:none;cursor:pointer;font-size:11px;color:var(--ink4);padding:3px 5px;border-radius:4px;transition:all .15s;line-height:1;}
+.idea-act-btn:hover{background:var(--sl);color:var(--sd);}
+.idea-act-btn.del:hover{background:#fce8e8;color:var(--red);}
+
+@media(max-width:760px){
+  .ham{display:flex;}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .sb-ov.open{display:block;}
+  .topbar{padding:10px 14px 10px 54px;gap:6px;}
+  .tb-timew{display:none;}
+  .add-btn{display:none;}
+  .mob-fab{display:flex;}
+
+  /* контент — отступ снизу под нав + safe area */
+  .content{padding:12px 12px;padding-bottom:calc(80px + env(safe-area-inset-bottom));}
+
+  .stat-row{grid-template-columns:repeat(2,1fr);gap:7px;}
+  .rings-row{grid-template-columns:1fr;}
+  .year-grid{grid-template-columns:repeat(2,1fr);gap:8px;}
+  .goals-grid{grid-template-columns:1fr;}
+  .notes-grid,.ideas-grid{grid-template-columns:1fr;}
+  .week-grid{min-width:540px;}
+  .goal-meta{grid-template-columns:1fr 1fr;}
+  .dash-banner{padding:14px 16px;}
+  .dash-big-time{font-size:26px;}
+  .form-f-row{grid-template-columns:1fr;}
+
+  /* нижняя нав */
+  .mobile-nav{display:block;}
+
+  /* крупнее для пальца */
+  .dtask,.task-item{padding:14px 14px;}
+  .task-check,.dtask-check{width:24px;height:24px;min-width:24px;}
+  .wtask{padding:8px 9px;font-size:12px;}
+  .wday-add{padding:8px;}
+  .idea-card .idea-actions,.note-card .card-actions{display:flex!important;}
+
+  /* модалка снизу вверх — как нативная iOS */
+  .modal-ov{align-items:flex-end;padding:0;background:rgba(30,18,40,0.6);}
+  .modal-box{
+    border-radius:20px 20px 0 0;max-width:100%;width:100%;
+    padding:24px 20px;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom));
+    max-height:88vh;animation:slideFromBottom .3s ease;
+  }
+  @keyframes slideFromBottom{from{transform:translateY(100%);}to{transform:translateY(0);}}
+
+  /* тост выше нав */
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom));right:14px;}
+}
+
+/* мобильная нижняя навигация */
+.mobile-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:80;
+  background:rgba(30,18,40,0.97);border-top:1px solid rgba(242,167,195,0.2);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  padding:0;
+  /* iPhone Home indicator safe area */
+  padding-bottom:env(safe-area-inset-bottom);
+  box-shadow:0 -4px 20px rgba(0,0,0,0.3);
+}
+.mobile-nav-items{display:flex;height:56px;}
+.mob-nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;border:none;background:none;color:rgba(252,232,240,0.4);
+  font-size:9px;font-weight:700;letter-spacing:.03em;cursor:pointer;
+  transition:all .12s;padding:0;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  /* минимальный размер для удобного тапа */
+  min-height:44px;
+}
+.mob-nav-btn svg{opacity:.45;transition:opacity .15s;}
+.mob-nav-btn.active{color:var(--s);}
+.mob-nav-btn.active svg{opacity:1;}
+.mob-nav-btn:active{transform:scale(.88);background:rgba(242,167,195,0.08);border-radius:12px;}
+
+/* кнопка добавить — крупнее на мобиле */
+.mob-fab{
+  position:fixed;bottom:72px;right:16px;z-index:79;
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--s),var(--sd));
+  border:none;color:white;font-size:26px;line-height:1;
+  box-shadow:0 4px 20px rgba(242,167,195,0.45);
+  display:none;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform .15s;
+}
+.mob-fab:active{transform:scale(.92);}
+.mob-fab.visible{display:flex;}
+
+/* синк-бар */
+.sync-bar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));
+  background:rgba(30,18,40,0.95);
+  font-size:11px;color:rgba(242,167,195,0.8);text-align:center;
+  transform:translateY(-100%);transition:transform .3s;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.sync-bar.show{transform:translateY(0);}
+.sync-bar.ok{color:#7ac5c0;}
+.sync-bar.err{color:#e8706a;}
+</style>
+</head>
+<body>
+<div class="anime-bg">
+  <div class="anime-bg-gradient"></div>
+  <!-- Угловые аниме SVG декорации -->
+  <svg class="anime-bg-deco tl" viewBox="0 0 340 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- сакура ветка левый верхний угол -->
+    <path d="M-10 80 Q40 60 80 30 Q120 0 160 20 Q200 40 220 80" stroke="#f2a7c3" stroke-width="3" fill="none"/>
+    <path d="M80 30 Q70 0 50 -10" stroke="#c4a882" stroke-width="2.5" fill="none"/>
+    <path d="M160 20 Q170 -10 200 -20" stroke="#c4a882" stroke-width="2.5" fill="none"/>
+    <!-- цветки -->
+    <g transform="translate(55,18)"><circle r="10" fill="#fce8f0"/><circle r="4" fill="#f2a7c3"/><path d="M0-10 Q5-5 0 0 Q-5-5 0-10Z" fill="#fce8f0"/><path d="M10 0 Q5 5 0 0 Q5-5 10 0Z" fill="#fce8f0"/><path d="M0 10 Q-5 5 0 0 Q5 5 0 10Z" fill="#fce8f0"/><path d="M-10 0 Q-5-5 0 0 Q-5 5-10 0Z" fill="#fce8f0"/></g>
+    <g transform="translate(160,18)"><circle r="12" fill="#fce8f0"/><circle r="5" fill="#f2a7c3"/><path d="M0-12 Q6-6 0 0 Q-6-6 0-12Z" fill="#fce8f0"/><path d="M12 0 Q6 6 0 0 Q6-6 12 0Z" fill="#fce8f0"/><path d="M0 12 Q-6 6 0 0 Q6 6 0 12Z" fill="#fce8f0"/><path d="M-12 0 Q-6-6 0 0 Q-6 6-12 0Z" fill="#fce8f0"/></g>
+    <g transform="translate(100,55)"><circle r="8" fill="#f0ebfb"/><circle r="3" fill="#c4b0e8"/><path d="M0-8 Q4-4 0 0 Q-4-4 0-8Z" fill="#f0ebfb"/><path d="M8 0 Q4 4 0 0 Q4-4 8 0Z" fill="#f0ebfb"/><path d="M0 8 Q-4 4 0 0 Q4 4 0 8Z" fill="#f0ebfb"/><path d="M-8 0 Q-4-4 0 0 Q-4 4-8 0Z" fill="#f0ebfb"/></g>
+    <g transform="translate(200,70)"><circle r="9" fill="#fce8f0"/><circle r="4" fill="#f2a7c3"/><path d="M0-9 Q4.5-4.5 0 0 Q-4.5-4.5 0-9Z" fill="#fce8f0"/><path d="M9 0 Q4.5 4.5 0 0 Q4.5-4.5 9 0Z" fill="#fce8f0"/><path d="M0 9 Q-4.5 4.5 0 0 Q4.5 4.5 0 9Z" fill="#fce8f0"/><path d="M-9 0 Q-4.5-4.5 0 0 Q-4.5 4.5-9 0Z" fill="#fce8f0"/></g>
+    <!-- листья -->
+    <ellipse cx="130" cy="40" rx="12" ry="6" fill="#b8d4a8" transform="rotate(-30 130 40)"/>
+    <ellipse cx="175" cy="48" rx="10" ry="5" fill="#b8d4a8" transform="rotate(20 175 48)"/>
+    <!-- маленькие цветки -->
+    <circle cx="40" cy="70" r="5" fill="#fce8f0"/><circle cx="40" cy="70" r="2" fill="#f2a7c3"/>
+    <circle cx="240" cy="60" r="4" fill="#f0ebfb"/><circle cx="240" cy="60" r="1.5" fill="#c4b0e8"/>
+    <!-- звёздочки -->
+    <text x="270" y="30" font-size="16" fill="#f2a7c3" opacity=".5">✦</text>
+    <text x="20" y="110" font-size="12" fill="#c4b0e8" opacity=".5">✿</text>
+    <text x="300" y="90" font-size="10" fill="#f2a7c3" opacity=".4">🌸</text>
+  </svg>
+
+  <svg class="anime-bg-deco br" viewBox="0 0 300 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M310 200 Q260 220 220 250 Q180 280 140 260 Q100 240 80 200" stroke="#c4b0e8" stroke-width="3" fill="none"/>
+    <path d="M220 250 Q230 280 250 290" stroke="#c4a882" stroke-width="2.5" fill="none"/>
+    <path d="M140 260 Q130 290 100 300" stroke="#c4a882" stroke-width="2.5" fill="none"/>
+    <g transform="translate(215,248)"><circle r="11" fill="#f0ebfb"/><circle r="4.5" fill="#c4b0e8"/><path d="M0-11 Q5.5-5.5 0 0 Q-5.5-5.5 0-11Z" fill="#f0ebfb"/><path d="M11 0 Q5.5 5.5 0 0 Q5.5-5.5 11 0Z" fill="#f0ebfb"/><path d="M0 11 Q-5.5 5.5 0 0 Q5.5 5.5 0 11Z" fill="#f0ebfb"/><path d="M-11 0 Q-5.5-5.5 0 0 Q-5.5 5.5-11 0Z" fill="#f0ebfb"/></g>
+    <g transform="translate(140,258)"><circle r="9" fill="#fce8f0"/><circle r="3.5" fill="#f2a7c3"/><path d="M0-9 Q4.5-4.5 0 0 Q-4.5-4.5 0-9Z" fill="#fce8f0"/><path d="M9 0 Q4.5 4.5 0 0 Q4.5-4.5 9 0Z" fill="#fce8f0"/><path d="M0 9 Q-4.5 4.5 0 0 Q4.5 4.5 0 9Z" fill="#fce8f0"/><path d="M-9 0 Q-4.5-4.5 0 0 Q-4.5 4.5-9 0Z" fill="#fce8f0"/></g>
+    <g transform="translate(175,228)"><circle r="7" fill="#fce8f0"/><circle r="3" fill="#f2a7c3"/></g>
+    <ellipse cx="185" cy="255" rx="10" ry="5" fill="#b8d4a8" transform="rotate(15 185 255)"/>
+    <text x="10" y="250" font-size="14" fill="#f2a7c3" opacity=".45">✦</text>
+    <text x="270" y="200" font-size="11" fill="#c4b0e8" opacity=".4">✿</text>
+  </svg>
+
+  <!-- плавающие аниме элементы справа -->
+  <svg class="anime-bg-deco tr" viewBox="0 0 220 200" fill="none" style="top:40%;right:0;width:180px;opacity:.07">
+    <circle cx="110" cy="100" r="80" stroke="#f2a7c3" stroke-width="1" fill="none"/>
+    <circle cx="110" cy="100" r="50" stroke="#c4b0e8" stroke-width="1" fill="none"/>
+    <circle cx="110" cy="100" r="20" fill="#f2a7c3" opacity=".3"/>
+    <path d="M110 20 L115 95 L110 100 L105 95Z" fill="#f2a7c3" opacity=".4"/>
+    <path d="M190 100 L115 105 L110 100 L115 95Z" fill="#c4b0e8" opacity=".4"/>
+  </svg>
+
+  <div class="anime-bg-pattern"></div>
+</div>
+<div class="petals" id="petals"></div>
+<button class="ham" onclick="toggleSB()"><span></span><span></span><span></span></button>
+<div class="sb-ov" id="sb-ov" onclick="toggleSB()"></div>
+
+<div class="app">
+<nav class="sidebar" id="sidebar">
+  <!-- аниме-арт фон -->
+  <div class="sidebar-anime-bg"></div>
+  <!-- SVG пейзаж на всю высоту сайдбара -->
+  <svg class="sb-art" viewBox="0 0 220 700" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="skyG" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#0d0520"/>
+        <stop offset="18%" stop-color="#1e0a35"/>
+        <stop offset="32%" stop-color="#3d1255"/>
+        <stop offset="45%" stop-color="#7a2060"/>
+        <stop offset="58%" stop-color="#c43a5a"/>
+        <stop offset="70%" stop-color="#e86030"/>
+        <stop offset="80%" stop-color="#f0a830"/>
+        <stop offset="90%" stop-color="#c86020"/>
+        <stop offset="100%" stop-color="#8a3010"/>
+      </linearGradient>
+      <linearGradient id="seaG" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1a3a6a"/>
+        <stop offset="100%" stop-color="#0a1828"/>
+      </linearGradient>
+      <linearGradient id="sandG" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#c8784a"/>
+        <stop offset="100%" stop-color="#7a3a18"/>
+      </linearGradient>
+      <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff8c0"/>
+        <stop offset="35%" stop-color="#f8e060"/>
+        <stop offset="70%" stop-color="#f0b030"/>
+        <stop offset="100%" stop-color="#e08020"/>
+      </radialGradient>
+      <radialGradient id="moonG" cx="40%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#fff9e8"/>
+        <stop offset="60%" stop-color="#f0e090"/>
+        <stop offset="100%" stop-color="#d4a820"/>
+      </radialGradient>
+      <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="softglow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+
+    <!-- небо-фон -->
+    <rect width="220" height="700" fill="url(#skyG)"/>
+
+    <!-- звёзды в верхней части -->
+    <g opacity=".85">
+      <circle cx="18" cy="30" r="1.2" fill="white"/><circle cx="45" cy="15" r="1" fill="white"/>
+      <circle cx="80" cy="25" r="1.4" fill="white"/><circle cx="110" cy="10" r="1" fill="white"/>
+      <circle cx="140" cy="20" r="1.2" fill="white"/><circle cx="170" cy="35" r="1" fill="white"/>
+      <circle cx="195" cy="12" r="1.3" fill="white"/><circle cx="30" cy="55" r="0.8" fill="white"/>
+      <circle cx="65" cy="48" r="1" fill="white"/><circle cx="155" cy="52" r="0.9" fill="white"/>
+      <circle cx="200" cy="45" r="1.1" fill="white"/><circle cx="90" cy="65" r="0.7" fill="white"/>
+      <circle cx="12" cy="80" r="0.8" fill="white"/><circle cx="205" cy="70" r="0.7" fill="white"/>
+    </g>
+
+    <!-- луна -->
+    <circle cx="165" cy="60" r="22" fill="url(#moonG)" opacity=".95" filter="url(#softglow)"/>
+    <circle cx="158" cy="55" r="18" fill="none" stroke="rgba(255,240,150,0.3)" stroke-width="2"/>
+
+    <!-- облака-силуэты -->
+    <ellipse cx="40" cy="120" rx="35" ry="12" fill="rgba(80,20,80,0.4)"/>
+    <ellipse cx="60" cy="115" rx="25" ry="10" fill="rgba(100,30,90,0.3)"/>
+    <ellipse cx="170" cy="105" rx="30" ry="11" fill="rgba(80,20,80,0.35)"/>
+    <ellipse cx="185" cy="100" rx="20" ry="8" fill="rgba(100,30,90,0.25)"/>
+
+    <!-- солнце/закат у горизонта -->
+    <ellipse cx="110" cy="400" rx="55" ry="18" fill="#f0a030" opacity=".25"/>
+    <ellipse cx="110" cy="400" rx="30" ry="10" fill="#f8c040" opacity=".35"/>
+    <circle cx="110" cy="400" r="16" fill="url(#sunG)" opacity=".9" filter="url(#softglow)"/>
+
+    <!-- море -->
+    <path d="M0 390 Q55 378 110 385 Q165 392 220 378 L220 520 L0 520Z" fill="url(#seaG)"/>
+
+    <!-- волны -->
+    <path d="M0 394 Q28 388 55 393 Q82 398 110 391 Q138 384 165 390 Q193 396 220 388" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" fill="none"/>
+    <path d="M0 408 Q35 402 70 407 Q105 412 140 405 Q175 398 220 404" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" fill="none"/>
+    <path d="M0 422 Q40 416 80 421 Q120 426 160 419 Q190 414 220 418" stroke="rgba(255,255,255,0.08)" stroke-width="1" fill="none"/>
+
+    <!-- блик солнца на воде -->
+    <ellipse cx="110" cy="400" rx="28" ry="6" fill="#f8c040" opacity=".22"/>
+    <ellipse cx="110" cy="408" rx="18" ry="4" fill="#f8c040" opacity=".28"/>
+    <ellipse cx="110" cy="415" rx="10" ry="2.5" fill="#f8d060" opacity=".35"/>
+    <ellipse cx="110" cy="421" rx="5" ry="1.5" fill="#f8d060" opacity=".45"/>
+
+    <!-- песок -->
+    <path d="M0 490 Q55 478 110 484 Q165 490 220 476 L220 700 L0 700Z" fill="url(#sandG)" opacity=".9"/>
+
+    <!-- пальма большая левая -->
+    <path d="M22 700 Q26 650 32 610 Q36 580 34 558" stroke="#120808" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <!-- листья пальмы лев -->
+    <path d="M34 558 Q22 538 4 530 Q18 538 32 552" fill="#1e3010" opacity=".95"/>
+    <path d="M34 558 Q20 545 10 550 Q22 540 34 554" fill="#243814" opacity=".9"/>
+    <path d="M34 558 Q42 540 36 525 Q38 542 34 556" fill="#1e3a10" opacity=".9"/>
+    <path d="M34 558 Q50 545 56 530 Q46 545 36 556" fill="#243810" opacity=".85"/>
+    <path d="M34 558 Q52 553 62 558 Q50 548 36 556" fill="#1e3010" opacity=".85"/>
+    <!-- кокосы -->
+    <circle cx="32" cy="561" r="4" fill="#3a1a06" opacity=".9"/>
+    <circle cx="37" cy="564" r="3.5" fill="#3a1a06" opacity=".9"/>
+
+    <!-- пальма большая правая -->
+    <path d="M198 700 Q193 652 187 615 Q183 588 185 562" stroke="#120808" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <!-- листья пальмы прав -->
+    <path d="M185 562 Q200 540 218 532 Q205 542 187 557" fill="#1e3a10" opacity=".95"/>
+    <path d="M185 562 Q198 545 214 548 Q200 542 187 558" fill="#243810" opacity=".9"/>
+    <path d="M185 562 Q178 542 180 526 Q182 544 185 560" fill="#1e3a10" opacity=".9"/>
+    <path d="M185 562 Q170 548 162 534 Q174 548 185 560" fill="#243810" opacity=".85"/>
+    <path d="M185 562 Q168 555 158 560 Q170 550 185 558" fill="#1e3010" opacity=".85"/>
+    <circle cx="187" cy="565" r="4.5" fill="#3a1a06" opacity=".9"/>
+    <circle cx="183" cy="568" r="3.5" fill="#3a1a06" opacity=".9"/>
+
+    <!-- маленькая пальма центр -->
+    <path d="M105 700 Q108 675 111 658 Q113 645 112 634" stroke="#120808" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M112 634 Q119 622 130 618 Q122 624 113 633" fill="#1e3a10" opacity=".85"/>
+    <path d="M112 634 Q104 622 100 616 Q108 624 112 632" fill="#1e3a10" opacity=".85"/>
+    <path d="M112 634 Q114 622 110 614 Q112 624 112 632" fill="#243810" opacity=".85"/>
+
+    <!-- силуэты героев на берегу -->
+    <!-- Луффи — шляпа соломенная -->
+    <g opacity=".9">
+      <circle cx="78" cy="580" r="9" fill="#0a0415"/>
+      <ellipse cx="78" cy="573" rx="13" ry="4" fill="#0a0415"/>
+      <rect x="72" y="571" width="12" height="5" rx="1.5" fill="#0a0415"/>
+      <!-- тело -->
+      <path d="M78 589 L76 612 M78 589 L80 612" stroke="#0a0415" stroke-width="6" stroke-linecap="round"/>
+      <!-- руки раскинуты -->
+      <path d="M78 594 L62 604 M78 594 L94 600" stroke="#0a0415" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- ноги -->
+      <path d="M76 612 L73 632 M80 612 L83 632" stroke="#0a0415" stroke-width="5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Зоро — 3 меча -->
+    <g opacity=".88">
+      <circle cx="104" cy="575" r="8.5" fill="#0a0415"/>
+      <path d="M97 574 Q104 569 111 574" stroke="#0a0415" stroke-width="3" fill="none"/>
+      <path d="M104 583 L102 605 M104 583 L106 605" stroke="#0a0415" stroke-width="6" stroke-linecap="round"/>
+      <!-- мечи -->
+      <path d="M99 585 L90 616" stroke="#0a0415" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M104 587 L104 620" stroke="#0a0415" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M109 585 L118 614" stroke="#0a0415" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M102 605 L100 626 M106 605 L108 626" stroke="#0a0415" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Нами — девушка с волосами -->
+    <g opacity=".85">
+      <circle cx="130" cy="579" r="8" fill="#0a0415"/>
+      <path d="M124 579 Q120 584 119 598" stroke="#0a0415" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M136 579 Q139 585 138 598" stroke="#0a0415" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M130 587 Q128 600 127 614" stroke="#0a0415" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M123 610 Q130 618 137 610 Q134 616 130 618 Q126 616 123 610Z" fill="#0a0415"/>
+      <path d="M137 585 L144 614" stroke="#0a0415" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M128 618 L126 632 M132 618 L134 632" stroke="#0a0415" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Санджи — высокий, пиджак -->
+    <g opacity=".82">
+      <circle cx="155" cy="573" r="8" fill="#0a0415"/>
+      <path d="M150 571 Q153 564 159 568" stroke="#0a0415" stroke-width="3" fill="none"/>
+      <path d="M155 581 L153 604 M155 581 L157 604" stroke="#0a0415" stroke-width="6" stroke-linecap="round"/>
+      <path d="M149 585 L142 600 M161 585 L168 598" stroke="#0a0415" stroke-width="3" stroke-linecap="round"/>
+      <path d="M153 604 L151 626 M157 604 L159 626" stroke="#0a0415" stroke-width="5" stroke-linecap="round"/>
+    </g>
+
+    <!-- птицы вдали -->
+    <path d="M55 360 Q58 356 61 360" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" fill="none"/>
+    <path d="M72 350 Q75 346 78 350" stroke="rgba(255,255,255,0.38)" stroke-width="1.2" fill="none"/>
+    <path d="M148 352 Q151 348 154 352" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" fill="none"/>
+    <path d="M168 360 Q171 356 174 360" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" fill="none"/>
+    <path d="M38 375 Q40 372 42 375" stroke="rgba(255,255,255,0.3)" stroke-width="1" fill="none"/>
+
+    <!-- искры/частицы над водой -->
+    <circle cx="48" cy="460" r="2" fill="#f0a830" opacity=".55" filter="url(#glow)"/>
+    <circle cx="175" cy="470" r="1.5" fill="#f0a830" opacity=".5" filter="url(#glow)"/>
+    <circle cx="88" cy="475" r="1.2" fill="#f8d060" opacity=".45"/>
+    <circle cx="138" cy="465" r="1.8" fill="#f0a830" opacity=".5" filter="url(#glow)"/>
+    <circle cx="62" cy="480" r="1" fill="#f8c040" opacity=".6"/>
+    <circle cx="160" cy="478" r="1.2" fill="#f0a830" opacity=".5"/>
+    <circle cx="20" cy="455" r="1.5" fill="#f8c050" opacity=".4" filter="url(#glow)"/>
+    <circle cx="200" cy="462" r="1.2" fill="#f8c040" opacity=".45"/>
+  </svg>
+  <div class="sb-content-overlay"></div>
+  <div class="sb-logo">
+    <div class="sb-logo-row">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <path d="M11 2C11 2 5 7 5 13a6 6 0 0012 0C17 7 11 2 11 2z" fill="#f2a7c3" opacity=".5"/>
+        <path d="M11 2C11 2 17 7 17 13a6 6 0 01-12 0C5 7 11 2 11 2z" fill="#c4b0e8" opacity=".4"/>
+        <circle cx="11" cy="13" r="2.5" fill="#fce8f0" opacity=".7"/>
+      </svg>
+      <span class="sb-name">Мой планер</span>
+    </div>
+    <div class="sb-tagline">всё в одном месте ✿</div>
+  </div>
+  <div style="padding:8px 10px 4px">
+    <div class="sb-clock">
+      <div class="sb-time" id="sb-time">--:--</div>
+      <div class="sb-date" id="sb-date"></div>
+      <div class="sb-day" id="sb-day"></div>
+    </div>
+  </div>
+  <div style="padding:0 10px 4px">
+    <div class="sb-quote"><div id="sq-t"></div><div class="sb-quote-a" id="sq-a"></div></div>
+  </div>
+  <div class="nav-grp">
+    <div class="nav-lbl">главное</div>
+    <button class="nav-item active" onclick="go('dash')" id="nav-dash">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="1" width="5.5" height="5.5" rx="1.5" fill="currentColor" opacity=".6"/><rect x="8.5" y="1" width="5.5" height="5.5" rx="1.5" fill="currentColor" opacity=".3"/><rect x="1" y="8.5" width="5.5" height="5.5" rx="1.5" fill="currentColor" opacity=".3"/><rect x="8.5" y="8.5" width="5.5" height="5.5" rx="1.5" fill="currentColor" opacity=".6"/></svg></span>Дашборд
+    </button>
+    <button class="nav-item" onclick="go('week')" id="nav-week">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="2" width="13" height="11" rx="2" stroke="currentColor" stroke-width="1" fill="none" opacity=".5"/><line x1="1" y1="5.5" x2="14" y2="5.5" stroke="currentColor" stroke-width=".8" opacity=".4"/><line x1="5.5" y1="5.5" x2="5.5" y2="13" stroke="currentColor" stroke-width=".8" opacity=".3"/><line x1="9.5" y1="5.5" x2="9.5" y2="13" stroke="currentColor" stroke-width=".8" opacity=".3"/></svg></span>Неделя
+    </button>
+    <button class="nav-item" onclick="go('year')" id="nav-year">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="2" width="13" height="11" rx="2" stroke="currentColor" stroke-width="1" fill="none" opacity=".5"/><path d="M4.5 1v2M10.5 1v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><rect x="3" y="7" width="2" height="2" rx=".5" fill="currentColor" opacity=".5"/><rect x="6.5" y="7" width="2" height="2" rx=".5" fill="currentColor" opacity=".5"/><rect x="10" y="7" width="2" height="2" rx=".5" fill="currentColor" opacity=".3"/><rect x="3" y="10" width="2" height="2" rx=".5" fill="currentColor" opacity=".3"/><rect x="6.5" y="10" width="2" height="2" rx=".5" fill="currentColor" opacity=".3"/></svg></span>Год
+    </button>
+  </div>
+  <div class="nav-grp">
+    <div class="nav-lbl">работа</div>
+    <button class="nav-item" onclick="go('tasks')" id="nav-tasks">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="2" width="13" height="11" rx="2" stroke="currentColor" stroke-width="1" fill="none" opacity=".5"/><path d="M4 6h7M4 9h5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></svg></span>Задачи
+      <span class="nav-badge" id="badge-t" style="display:none"></span>
+    </button>
+    <button class="nav-item" onclick="go('notes')" id="nav-notes">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 1.5h7l3 3V13a.5.5 0 01-.5.5h-9A.5.5 0 012.5 13V2a.5.5 0 01.5-.5z" stroke="currentColor" stroke-width="1" fill="none" opacity=".5"/><path d="M5 7h5M5 9.5h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".7"/></svg></span>Заметки
+    </button>
+  </div>
+  <div class="nav-grp">
+    <div class="nav-lbl">личное</div>
+    <button class="nav-item" onclick="go('goals')" id="nav-goals">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="6" stroke="currentColor" stroke-width="1" opacity=".4"/><circle cx="7.5" cy="7.5" r="3" stroke="currentColor" stroke-width="1" opacity=".5"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor" opacity=".9"/></svg></span>Мои цели
+      <span class="nav-badge" id="badge-g" style="display:none"></span>
+    </button>
+    <button class="nav-item" onclick="go('journal')" id="nav-journal">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="1.5" width="11" height="12" rx="2" stroke="currentColor" stroke-width="1" fill="none" opacity=".5"/><rect x="2" y="1.5" width="3" height="12" rx="1.5" fill="currentColor" opacity=".15"/><path d="M7 5h4M7 8h4M7 11h2.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".6"/></svg></span>Дневник
+    </button>
+    <button class="nav-item" onclick="go('ideas')" id="nav-ideas">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1.5a4 4 0 011.3 7.8V11H6.2V9.3a4 4 0 011.3-7.8z" stroke="currentColor" stroke-width="1" fill="none" opacity=".5"/><path d="M6 12h3M6.3 13.5h2.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".6"/></svg></span>Идеи
+    </button>
+  </div>
+  <div class="sb-cal">
+    <div class="sb-cal-title" id="cal-month-sb"></div>
+    <div class="cal-grid"><div class="cal-dow">пн</div><div class="cal-dow">вт</div><div class="cal-dow">ср</div><div class="cal-dow">чт</div><div class="cal-dow">пт</div><div class="cal-dow">сб</div><div class="cal-dow">вс</div></div>
+    <div class="cal-grid" id="cal-days-sb"></div>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-icon" id="tb-icon"></div>
+      <div>
+        <div class="tb-title" id="tb-title">Дашборд</div>
+        <div class="tb-sub" id="tb-sub">обзор всего</div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-timew"><div class="t" id="tb-time">--:--</div><div class="d" id="tb-date2"></div></div>
+      <button class="add-btn" id="add-btn" onclick="openModal()" style="display:none">
+        <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1v9M1 5.5h9" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Добавить
+      </button>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+</div>
+
+<!-- FAB кнопка добавить (мобайл) -->
+<button class="mob-fab" id="mob-fab" onclick="openModal()">＋</button>
+
+<!-- синк-бар -->
+<div class="sync-bar" id="sync-bar">⟳ синхронизация...</div>
+
+<!-- мобильная нижняя навигация -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-items">
+    <button class="mob-nav-btn active" id="mob-dash" onclick="go('dash');mobNav('dash')">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="12" y="2" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="2" y="12" width="6" height="6" rx="1.5" fill="currentColor" opacity=".5"/><rect x="12" y="12" width="6" height="6" rx="1.5" fill="currentColor"/></svg>
+      Главная
+    </button>
+    <button class="mob-nav-btn" id="mob-week" onclick="go('week');mobNav('week')">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="3" width="16" height="14" rx="2.5" stroke="currentColor" stroke-width="1.3" fill="none"/><line x1="2" y1="7.5" x2="18" y2="7.5" stroke="currentColor" stroke-width="1"/><path d="M6 2v2M14 2v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Неделя
+    </button>
+    <button class="mob-nav-btn" id="mob-tasks" onclick="go('tasks');mobNav('tasks')">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M6 8h8M6 12h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Задачи
+    </button>
+    <button class="mob-nav-btn" id="mob-goals" onclick="go('goals');mobNav('goals')">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="10" r="4" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="10" r="1.5" fill="currentColor"/></svg>
+      Цели
+    </button>
+    <button class="mob-nav-btn" id="mob-more" onclick="toggleSB()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="4" cy="10" r="1.5" fill="currentColor"/><circle cx="10" cy="10" r="1.5" fill="currentColor"/><circle cx="16" cy="10" r="1.5" fill="currentColor"/></svg>
+      Ещё
+    </button>
+  </div>
+</nav>
+
+<script>
+// ─── КОНСТАНТЫ ───
+const QUOTES=[
+  {t:'Тяжёлая работа бесполезна для тех, кто не верит в себя.',a:'Наруто'},
+  {t:'Маленькие шаги каждый день — это и есть прогресс.',a:''},
+  {t:'Каждый день — шанс стать лучше, чем вчера.',a:''},
+  {t:'Мечты существуют, чтобы их осуществляли.',a:''},
+  {t:'Не сдавайся. Особенно когда хочется.',a:''},
+  {t:'Сила приходит из трудностей.',a:''},
+];
+const DAYS=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const WSHORT=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const MONG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const GOAL_EMOJIS=['🌸','🎯','✨','🚀','📚','💪','🌙','🦋','🌺','🎨','💡','🏆'];
+const COLORS={розовый:['#fce8f0','#c9728e'],лавандовый:['#f0ebfb','#7c5cbf'],бирюзовый:['#e0f5f4','#2d8a85'],золотой:['#fdf0d5','#b07a1a'],мятный:['#e8f5eb','#3a8a50']};
+function pad(n){return String(n).padStart(2,'0');}
+
+// ─── ДАННЫЕ ───
+const DEF={
+  tasks:[
+    {id:1,name:'Ответить на письма',done:false,due:'сегодня',tag:'работа',color:'розовый'},
+    {id:2,name:'Подготовить отчёт',done:false,due:'пятница',tag:'работа',color:'лавандовый'},
+    {id:3,name:'Созвон с командой',done:true,due:'15:00',tag:'встреча',color:'бирюзовый'},
+    {id:4,name:'Написать план на месяц',done:false,due:'завтра',tag:'личное',color:'золотой'},
+  ],
+  notes:[
+    {id:1,title:'Идеи для проекта',body:'Попробовать новый подход. Обсудить с командой на следующей неделе.',tag:'проект',date:'сегодня'},
+    {id:2,title:'Встреча с клиентом',body:'Хочет скорость, простоту и интеграцию с CRM.',tag:'клиент',date:'вчера'},
+  ],
+  goals:[
+    {id:1,name:'Выучить новый язык',emoji:'📚',cat:'образование',reward:'поездка!',priority:'высокий',status:'в процессе',progress:25,sub:'хотя бы базу к лету',steps:[{id:1,name:'Купить учебник',done:true},{id:2,name:'Учить 30 мин в день',done:false},{id:3,name:'Найти носителя языка',done:false}]},
+    {id:2,name:'Здоровый образ жизни',emoji:'💪',cat:'здоровье',reward:'новый образ',priority:'средний',status:'в процессе',progress:60,sub:'тренировки и питание',steps:[{id:1,name:'Тренировки 3х в неделю',done:true},{id:2,name:'Пить 2л воды в день',done:true},{id:3,name:'Нет сахару по будням',done:false}]},
+    {id:3,name:'Пробежать 5 км',emoji:'🏃',cat:'спорт',reward:'медаль!',priority:'средний',status:'выполнено',progress:100,sub:'без остановки',steps:[{id:1,name:'Начать с 1 км',done:true},{id:2,name:'Дойти до 3 км',done:true},{id:3,name:'Финальный забег 5 км',done:true}]},
+  ],
+  journal:[
+    {id:1,text:'Сегодня был продуктивный день. Закрыла несколько задач и нашла интересное решение. Хочу завтра попробовать рисовать.',date:'сегодня',mood:'😌 спокойно'},
+  ],
+  ideas:[
+    {id:1,title:'Красивый планер',body:'Что-то что хочется открывать каждый день и там всё удобно.',tag:'творчество',date:'сегодня'},
+    {id:2,title:'Курс по дизайну',body:'Пройти UX/UI курс онлайн, посмотреть варианты.',tag:'образование',date:'вчера'},
+  ],
+  week:{}
+};
+
+let S=load();
+
+// ─── ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ ───
+const SYNC_KEY='planner-data-v1';
+let syncTimer=null;
+let isSyncing=false;
+
+function load(){
+  try{const s=localStorage.getItem('planner_ultimate_v1');if(s)return JSON.parse(s);}catch(e){}
+  return JSON.parse(JSON.stringify(DEF));
+}
+
+function save(){
+  localStorage.setItem('planner_ultimate_v1',JSON.stringify(S));
+  updateBadges();
+  // дебounce облачного сохранения — ждём 1.5с после последнего изменения
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>syncToCloud(),1500);
+}
+
+async function syncToCloud(){
+  if(isSyncing)return;
+  isSyncing=true;
+  showSyncBar('☁ сохраняю...','');
+  try{
+    const result=await window.storage.set(SYNC_KEY,JSON.stringify(S),false);
+    if(result){showSyncBar('✓ синхронизировано','ok');}
+    else{showSyncBar('⚠ не удалось сохранить','err');}
+  }catch(e){
+    showSyncBar('⚠ ошибка синхронизации','err');
+  }finally{
+    isSyncing=false;
+    setTimeout(hideSyncBar,2000);
+  }
+}
+
+async function loadFromCloud(){
+  showSyncBar('☁ загружаю данные...','');
+  try{
+    const result=await window.storage.get(SYNC_KEY,false);
+    if(result&&result.value){
+      const cloudData=JSON.parse(result.value);
+      // мержим: берём облачные данные как основные
+      S=cloudData;
+      localStorage.setItem('planner_ultimate_v1',JSON.stringify(S));
+      showSyncBar('✓ данные загружены','ok');
+      updateBadges();render();buildSbCal();
+    }else{
+      showSyncBar('📋 нет данных в облаке — используем локальные','');
+    }
+  }catch(e){
+    hideSyncBar();
+  }finally{
+    setTimeout(hideSyncBar,2500);
+  }
+}
+
+function showSyncBar(msg,cls){
+  const b=document.getElementById('sync-bar');if(!b)return;
+  b.textContent=msg;b.className='sync-bar show '+(cls||'');
+}
+function hideSyncBar(){
+  const b=document.getElementById('sync-bar');if(b)b.classList.remove('show');
+}
+
+// автообновление из облака каждые 30 секунд
+setInterval(async()=>{
+  if(isSyncing)return;
+  try{
+    const result=await window.storage.get(SYNC_KEY,false);
+    if(result&&result.value){
+      const cloudData=JSON.parse(result.value);
+      const localStr=JSON.stringify(S);
+      const cloudStr=result.value;
+      if(localStr!==cloudStr){
+        S=cloudData;
+        localStorage.setItem('planner_ultimate_v1',cloudStr);
+        updateBadges();render();
+        showSyncBar('↓ обновлено с другого устройства','ok');
+        setTimeout(hideSyncBar,2000);
+      }
+    }
+  }catch(e){}
+},30000);
+
+function updateBadges(){
+  const bt=document.getElementById('badge-t'),bg=document.getElementById('badge-g');
+  const tc=S.tasks.filter(t=>!t.done).length,gc=S.goals.filter(g=>g.status!=='выполнено').length;
+  if(bt){bt.textContent=tc;bt.style.display=tc?'':'none';}
+  if(bg){bg.textContent=gc;bg.style.display=gc?'':'none';}
+}
+
+// мобильная нижняя навигация
+function mobNav(s){
+  document.querySelectorAll('.mob-nav-btn').forEach(b=>b.classList.remove('active'));
+  const map={dash:'mob-dash',week:'mob-week',tasks:'mob-tasks',goals:'mob-goals'};
+  const id=map[s];if(id){const el=document.getElementById(id);if(el)el.classList.add('active');}
+}
+
+// ─── ЧАСЫ ───
+function tick(){
+  const n=new Date(),t=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  const d=`${n.getDate()} ${MONG[n.getMonth()]} ${n.getFullYear()}`;
+  const e=document.getElementById('sb-time');if(e)e.textContent=t;
+  const e2=document.getElementById('sb-date');if(e2)e2.textContent=d;
+  const e3=document.getElementById('sb-day');if(e3)e3.textContent=DAYS[n.getDay()];
+  const e4=document.getElementById('tb-time');if(e4)e4.textContent=t;
+  const e5=document.getElementById('tb-date2');if(e5)e5.textContent=`${n.getDate()} ${MONG[n.getMonth()]}`;
+  const e6=document.getElementById('dash-big-time');if(e6)e6.textContent=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+}
+setInterval(tick,1000);tick();
+
+// ─── ЦИТАТА ───
+const Q=QUOTES[Math.floor(Math.random()*QUOTES.length)];
+document.getElementById('sq-t').textContent=Q.t;
+document.getElementById('sq-a').textContent=Q.a?'— '+Q.a:'';
+
+// ─── МИНИ-КАЛЕНДАРЬ ───
+function buildSbCal(){
+  const n=new Date(),y=n.getFullYear(),m=n.getMonth(),td=n.getDate();
+  const e=document.getElementById('cal-month-sb');if(e)e.textContent=MONN[m];
+  const first=new Date(y,m,1).getDay(),off=first===0?6:first-1;
+  const dim=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
+  let h='';
+  for(let i=0;i<off;i++)h+=`<div class="cal-d other">${prev-off+1+i}</div>`;
+  for(let d=1;d<=dim;d++)h+=`<div class="cal-d${d===td?' today':''}">${d}</div>`;
+  const rem=(7-((off+dim)%7))%7;
+  for(let i=1;i<=rem;i++)h+=`<div class="cal-d other">${i}</div>`;
+  const e2=document.getElementById('cal-days-sb');if(e2)e2.innerHTML=h;
+}
+buildSbCal();
+
+// ─── ЛЕПЕСТКИ ───
+(function(){
+  const c=document.getElementById('petals');
+  ['🌸','🌺','✿','🌷','🌸'].forEach(ic=>{
+    for(let i=0;i<3;i++){
+      const p=document.createElement('div');p.className='petal';p.textContent=ic;
+      p.style.left=Math.random()*100+'%';p.style.fontSize=(9+Math.random()*8)+'px';
+      p.style.animationDuration=(12+Math.random()*16)+'s';p.style.animationDelay=(Math.random()*22)+'s';
+      c.appendChild(p);
+    }
+  });
+})();
+
+// ─── СЕКЦИИ ───
+const SECI={
+  dash:   {title:'Дашборд',sub:'обзор всего',hasAdd:false},
+  week:   {title:'Неделя',sub:'расписание на 7 дней',hasAdd:false},
+  year:   {title:'Год',sub:'годовой календарь 2025',hasAdd:false},
+  tasks:  {title:'Задачи',sub:'рабочие дела',hasAdd:true},
+  notes:  {title:'Заметки',sub:'рабочие мысли',hasAdd:true},
+  goals:  {title:'Мои цели',sub:'прогресс и шаги',hasAdd:true},
+  journal:{title:'Дневник',sub:'мысли и чувства',hasAdd:true},
+  ideas:  {title:'Идеи',sub:'всё что пришло в голову',hasAdd:true},
+};
+const ICONS={
+  dash:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="2" y="2" width="9" height="9" rx="2" fill="#f2a7c3" opacity=".4"/><rect x="15" y="2" width="9" height="9" rx="2" fill="#c4b0e8" opacity=".25"/><rect x="2" y="15" width="9" height="9" rx="2" fill="#c4b0e8" opacity=".25"/><rect x="15" y="15" width="9" height="9" rx="2" fill="#f2a7c3" opacity=".4"/><circle cx="13" cy="13" r="2.5" fill="#f2a7c3" opacity=".6"/></svg>`,
+  week:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="2" y="4" width="22" height="18" rx="3" stroke="#f2a7c3" stroke-width="1.2" fill="none" opacity=".45"/><line x1="2" y1="9.5" x2="24" y2="9.5" stroke="#f2a7c3" stroke-width="1" opacity=".3"/><path d="M8 2v3M18 2v3" stroke="#f2a7c3" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  year:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="2" y="4" width="22" height="18" rx="3" stroke="#c4b0e8" stroke-width="1.2" fill="none" opacity=".45"/><path d="M8 2v3M18 2v3" stroke="#c4b0e8" stroke-width="1.5" stroke-linecap="round"/><rect x="5" y="13" width="3" height="3" rx="1" fill="#c4b0e8" opacity=".5"/><rect x="11" y="13" width="3" height="3" rx="1" fill="#f2a7c3" opacity=".6"/><rect x="17" y="13" width="3" height="3" rx="1" fill="#c4b0e8" opacity=".3"/></svg>`,
+  tasks:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="3" y="3" width="20" height="20" rx="4" stroke="#f2a7c3" stroke-width="1.2" fill="none" opacity=".4"/><path d="M8 10h10M8 14.5h7" stroke="#f2a7c3" stroke-width="1.5" stroke-linecap="round"/><circle cx="18" cy="7" r="2.5" fill="#f2a7c3" opacity=".5"/></svg>`,
+  notes:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M5 3h12l6 6v14a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="#c4b0e8" stroke-width="1.2" fill="none" opacity=".4"/><path d="M17 3v6h6" stroke="#c4b0e8" stroke-width="1.2" opacity=".3"/><path d="M8 13h10M8 17h7" stroke="#c4b0e8" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+  goals:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="10" stroke="#f2a7c3" stroke-width="1.2" opacity=".3"/><circle cx="13" cy="13" r="6" stroke="#f2a7c3" stroke-width="1.2" opacity=".5"/><circle cx="13" cy="13" r="2.5" fill="#f2a7c3"/></svg>`,
+  journal:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="3" y="2" width="20" height="22" rx="3.5" stroke="#f2a7c3" stroke-width="1.2" fill="none" opacity=".4"/><rect x="3" y="2" width="5" height="22" rx="2.5" fill="#f2a7c3" opacity=".1"/><path d="M12 8h8M12 13h8M12 18h5" stroke="#f2a7c3" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+  ideas:`<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M13 3a6.5 6.5 0 012 12.7V18h-4v-2.3A6.5 6.5 0 0113 3z" stroke="#e0a84a" stroke-width="1.2" fill="none" opacity=".45"/><circle cx="13" cy="8" r="2" fill="#f2a7c3" opacity=".6"/><path d="M11 19.5h4M11.5 22h3" stroke="#e0a84a" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+};
+
+let cur='dash';
+function go(s){
+  cur=s;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const ni=document.getElementById('nav-'+s);if(ni)ni.classList.add('active');
+  const i=SECI[s];
+  document.getElementById('tb-title').textContent=i.title;
+  document.getElementById('tb-sub').textContent=i.sub;
+  document.getElementById('tb-icon').innerHTML=ICONS[s]||'';
+  // десктоп кнопка
+  const ab=document.getElementById('add-btn');if(ab)ab.style.display=i.hasAdd?'':'none';
+  // мобильный FAB
+  const fab=document.getElementById('mob-fab');
+  if(fab)fab.className='mob-fab'+(i.hasAdd?' visible':'');
+  // мобильная нав
+  mobNav(s);
+  render();
+  if(window.innerWidth<=760)closeSB();
+}
+
+// ─── SVG КОЛЬЦО ───
+function ring(pct,color,size=60){
+  const r=24,c=30,circ=2*Math.PI*r;
+  const dash=circ*(pct/100);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 60 60">
+    <circle cx="${c}" cy="${c}" r="${r}" stroke="rgba(242,167,195,0.1)" stroke-width="6" fill="none"/>
+    <circle cx="${c}" cy="${c}" r="${r}" stroke="${color}" stroke-width="6" fill="none"
+      stroke-dasharray="${dash} ${circ}" stroke-linecap="round" transform="rotate(-90 ${c} ${c})" style="transition:stroke-dasharray .5s ease"/>
+  </svg>`;
+}
+
+// ─── РЕНДЕР ───
+const CHK=`<svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M1.5 4.5l2 2L7.5 2" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CHKS=`<svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 4l2 2L7 1.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CAL=`<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x=".5" y="1.5" width="9" height="8" rx="1.5" stroke="currentColor" stroke-width=".9"/><path d="M2.5.5v2M7.5.5v2M.5 4.5h9" stroke="currentColor" stroke-width=".9" stroke-linecap="round"/></svg>`;
+
+function render(){
+  const c=document.getElementById('content'),s=cur;
+  if(s==='dash')rDash(c);
+  else if(s==='week')rWeek(c);
+  else if(s==='year')rYear(c);
+  else if(s==='tasks')rTasks(c);
+  else if(s==='notes')rNotes(c);
+  else if(s==='goals')rGoals(c);
+  else if(s==='journal')rJournal(c);
+  else if(s==='ideas')rIdeas(c);
+}
+
+function rDash(c){
+  const n=new Date();
+  const tl=S.tasks.filter(t=>!t.done).length;
+  const jc=S.journal.length;
+  const ic=S.ideas.length;
+  const ap=S.goals.length?Math.round(S.goals.reduce((a,g)=>a+g.progress,0)/S.goals.length):0;
+  const Q2=QUOTES[Math.floor(Math.random()*QUOTES.length)];
+
+  // кольца целей (топ 3)
+  const ringColors=['#f2a7c3','#c4b0e8','#7ac5c0'];
+  const ringsHtml=S.goals.slice(0,3).map((g,i)=>`
+    <div class="ring-card">
+      <div class="ring-wrap">${ring(g.progress,ringColors[i%3])}<div class="ring-pct">${g.progress}%</div></div>
+      <div class="ring-info">
+        <div class="ring-title">${g.name}</div>
+        <div class="ring-sub">${g.sub||''}</div>
+        <span class="ring-tag" style="background:${ringColors[i%3]}22;color:${ringColors[i%3]}">${g.cat||'цель'}</span>
+      </div>
+    </div>
+  `).join('');
+
+  c.innerHTML=`
+    <div class="dash-banner">
+      <div class="dash-q">✦ ${Q2.t}${Q2.a?' — '+Q2.a:''}</div>
+      <div class="dash-big-time" id="dash-big-time">${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}</div>
+      <div class="dash-big-date">${n.getDate()} ${MONG[n.getMonth()]} ${n.getFullYear()} · ${DAYS[n.getDay()]}</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-n" style="color:var(--sd)">${tl}</div><div class="stat-l">задач осталось</div></div>
+      <div class="stat-card"><div class="stat-n" style="color:var(--lav)">${S.goals.length}</div><div class="stat-l">активных целей</div></div>
+      <div class="stat-card"><div class="stat-n" style="color:var(--teal)">${jc}</div><div class="stat-l">записей дневника</div></div>
+      <div class="stat-card"><div class="stat-n" style="color:var(--gold)">${ap}%</div><div class="stat-l">прогресс целей</div></div>
+    </div>
+    <div class="sec-lbl">прогресс целей</div>
+    <div class="rings-row">${ringsHtml||'<div class="empty-st" style="grid-column:1/-1"><div class="empty-tx">Добавь цели в разделе «Мои цели»</div></div>'}</div>
+    <div class="sec-lbl">ближайшие задачи</div>
+    <div class="dash-tasks">
+    ${S.tasks.filter(t=>!t.done).slice(0,6).map(t=>{
+      const [bg,tc]=COLORS[t.color]||COLORS['розовый'];
+      return `<div class="dtask">
+        <div class="dtask-check ${t.done?'done':''}" onclick="toggleTask(${t.id})">${t.done?CHK:''}</div>
+        <div class="dtask-name ${t.done?'done':''}">${t.name}</div>
+        ${t.tag?`<span class="dtask-tag" style="background:${bg};color:${tc}">${t.tag}</span>`:''}
+        ${t.due?`<span class="dtask-due">${CAL} ${t.due}</span>`:''}
+      </div>`;
+    }).join('')||`<div class="empty-st"><div class="empty-tx">Все задачи выполнены ✿</div></div>`}
+    </div>
+  `;
+}
+
+function rWeek(c){
+  const n=new Date(),dow=n.getDay();
+  const mon=new Date(n);mon.setDate(n.getDate()-(dow===0?6:dow-1));
+  if(!S.week)S.week={};
+  const dates=[];
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);dates.push(d);}
+
+  c.innerHTML=`<div class="week-outer"><div class="week-grid">
+  ${dates.map((d,i)=>{
+    const key=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    if(!S.week[key])S.week[key]=[];
+    const isT=d.toDateString()===n.toDateString();
+    const tasks=S.week[key];
+    return `<div class="wday ${isT?'is-today':''}">
+      <div class="wday-hdr">
+        <div class="wday-name">${WSHORT[i]}</div>
+        <div class="wday-num">${d.getDate()}</div>
+      </div>
+      <div class="wday-body">
+        ${tasks.map(t=>`<div class="wtask ${t.done?'done':''}" onclick="toggleWT('${key}',${t.id})">
+          ${t.name}
+          ${t.time?`<span class="wtask-time">${t.time}</span>`:''}
+          <button class="wtask-del" onclick="event.stopPropagation();delWT('${key}',${t.id})">✕</button>
+        </div>`).join('')}
+      </div>
+      <button class="wday-add" onclick="addWT('${key}')">+ добавить</button>
+    </div>`;
+  }).join('')}
+  </div></div>
+  <div style="font-size:10px;color:var(--ink4);margin-top:10px;text-align:center">кликни на задачу — отметить · ✕ — удалить · + добавить в день</div>`;
+}
+function addWT(key){
+  if(!S.week)S.week={};if(!S.week[key])S.week[key]=[];
+  const name=prompt('Задача:');if(!name||!name.trim())return;
+  const time=prompt('Время (например 14:00, необязательно):');
+  S.week[key].push({id:Date.now(),name:name.trim(),time:(time||'').trim(),done:false});
+  save();render();
+}
+function toggleWT(k,id){if(!S.week||!S.week[k])return;const t=S.week[k].find(x=>x.id===id);if(t)t.done=!t.done;save();render();}
+function delWT(k,id){if(!S.week||!S.week[k])return;S.week[k]=S.week[k].filter(x=>x.id!==id);save();render();}
+
+function rYear(c){
+  const n=new Date(),y=n.getFullYear();
+  const months=Array.from({length:12},(_,m)=>m);
+  c.innerHTML=`<div class="year-grid">${months.map(m=>{
+    const dim=new Date(y,m+1,0).getDate();
+    const first=new Date(y,m,1).getDay(),off=first===0?6:first-1;
+    const prev=new Date(y,m,0).getDate();
+    let days='';
+    for(let i=0;i<off;i++)days+=`<div class="mc-d other-m">${prev-off+1+i}</div>`;
+    for(let d=1;d<=dim;d++){
+      const isT=d===n.getDate()&&m===n.getMonth();
+      const dow=new Date(y,m,d).getDay();
+      const isWe=dow===0||dow===6;
+      days+=`<div class="mc-d${isT?' today':''}${isWe&&!isT?' weekend':''}" title="${d} ${MONG[m]}">${d}</div>`;
+    }
+    const rem=(7-((off+dim)%7))%7;
+    for(let i=1;i<=rem;i++)days+=`<div class="mc-d other-m">${i}</div>`;
+    return `<div class="month-card"><div class="month-name">${MONN[m]}</div>
+      <div class="month-cal"><div class="mc-dow">пн</div><div class="mc-dow">вт</div><div class="mc-dow">ср</div><div class="mc-dow">чт</div><div class="mc-dow">пт</div><div class="mc-dow" style="color:var(--sd)">сб</div><div class="mc-dow" style="color:var(--sd)">вс</div>${days}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function rTasks(c){
+  if(!S.tasks.length){c.innerHTML=`<div class="empty-st"><div class="empty-ic">✿</div><div class="empty-tx">Пока пусто</div></div>`;return;}
+  const active=S.tasks.filter(t=>!t.done),done=S.tasks.filter(t=>t.done);
+  const taskHtml=(arr)=>arr.map(t=>{
+    const [bg,tc]=COLORS[t.color]||COLORS['розовый'];
+    return `<div class="dtask" style="background:white;border-radius:var(--rs);padding:12px 15px;border:1px solid var(--border);margin-bottom:7px;animation:pop .25s ease;position:relative;overflow:hidden;">
+      <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:${bg};opacity:.8;border-radius:2px 0 0 2px;"></div>
+      <div class="dtask-check ${t.done?'done':''}" onclick="toggleTask(${t.id})">${t.done?CHK:''}</div>
+      <div class="dtask-name ${t.done?'done':''}" style="flex:1">${t.name}</div>
+      ${t.tag?`<span class="dtask-tag" style="background:${bg};color:${tc}">${t.tag}</span>`:''}
+      ${t.due?`<span class="dtask-due">${CAL} ${t.due}</span>`:''}
+      <button style="background:none;border:none;color:var(--ink4);font-size:12px;cursor:pointer;opacity:0;transition:opacity .15s;padding:2px;margin-left:4px;" class="task-del-btn" onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=0" onclick="delTask(${t.id})">✕</button>
+    </div>`;
+  }).join('');
+  c.innerHTML=`
+    ${active.length?`<div class="sec-lbl">активные · ${active.length}</div>${taskHtml(active)}`:''}
+    ${done.length?`<div class="sec-lbl">выполнено · ${done.length}</div><div style="opacity:.6">${taskHtml(done)}</div>`:''}
+  `;
+  // hover effect
+  c.querySelectorAll('.dtask').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{const b=el.querySelector('.task-del-btn');if(b)b.style.opacity='1';});
+    el.addEventListener('mouseleave',()=>{const b=el.querySelector('.task-del-btn');if(b)b.style.opacity='0';});
+  });
+}
+function toggleTask(id){const t=S.tasks.find(x=>x.id===id);if(t)t.done=!t.done;save();render();}
+function delTask(id){S.tasks=S.tasks.filter(x=>x.id!==id);save();render();}
+
+function rNotes(c){
+  if(!S.notes.length){c.innerHTML=`<div class="empty-st"><div class="empty-ic">✿</div><div class="empty-tx">Пока пусто</div></div>`;return;}
+  c.innerHTML=`<div class="notes-grid">${S.notes.map(n=>`
+    <div class="note-card">
+      <div class="card-actions">
+        <button class="card-act-btn" onclick="editNote(${n.id})">✏️</button>
+        <button class="card-act-btn del" onclick="delNote(${n.id})">✕</button>
+      </div>
+      <span class="note-tag-chip">${n.tag}</span>
+      <div class="note-title">${n.title}</div>
+      <div class="note-body">${n.body}</div>
+      <div class="note-date">${n.date||''}</div>
+    </div>`).join('')}</div>`;
+}
+function delNote(id){if(!confirm('Удалить заметку?'))return;S.notes=S.notes.filter(x=>x.id!==id);save();render();}
+function editNote(id){
+  const note=S.notes.find(x=>x.id===id);if(!note)return;
+  const ov=document.createElement('div');ov.className='modal-ov';ov.id='modal';
+  ov.onclick=e=>{if(e.target===ov)closeModal();};
+  ov.innerHTML=`<div class="modal-box">
+    <div class="modal-title">✏️ Редактировать заметку</div>
+    <div class="form-f"><label>Заголовок</label><input id="en-title" value="${note.title.replace(/"/g,'&quot;')}"/></div>
+    <div class="form-f"><label>Текст</label><textarea id="en-body">${note.body}</textarea></div>
+    <div class="form-f"><label>Тег</label><input id="en-tag" value="${note.tag}"/></div>
+    <div class="modal-acts">
+      <button class="btn-c" onclick="closeModal()">Отмена</button>
+      <button class="btn-s" onclick="saveEditNote(${id})">Сохранить ✿</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  setTimeout(()=>{const f=ov.querySelector('input');if(f)f.focus();},80);
+}
+function saveEditNote(id){
+  const note=S.notes.find(x=>x.id===id);if(!note)return;
+  const t=document.getElementById('en-title').value.trim();if(!t)return;
+  note.title=t;note.body=document.getElementById('en-body').value.trim();note.tag=document.getElementById('en-tag').value.trim()||'заметка';
+  closeModal();save();render();showToast('Заметка обновлена ✿');
+}
+
+function rGoals(c){
+  if(!S.goals.length){c.innerHTML=`<div class="empty-st"><div class="empty-ic">🎯</div><div class="empty-tx">Добавь свою первую цель!</div></div>`;return;}
+  const colors=['#f2a7c3','#c4b0e8','#7ac5c0','#e0a84a','#a8d5b0'];
+  c.innerHTML=`<div class="goals-grid">${S.goals.map((g,gi)=>{
+    const col=colors[gi%colors.length];
+    const steps=g.steps||[];
+    return `<div class="goal-card">
+      <div class="goal-cover" style="background:linear-gradient(135deg,${col}33,${col}11)">
+        <span style="font-size:48px">${g.emoji||'🎯'}</span>
+        <div style="position:absolute;top:8px;right:8px;display:flex;gap:5px;">
+          <button onclick="editGoal(${g.id})" style="background:rgba(255,255,255,0.85);border:none;border-radius:6px;padding:4px 7px;font-size:11px;cursor:pointer;color:#3d2b4a;font-weight:700;backdrop-filter:blur(4px);" title="Редактировать">✏️</button>
+          <button onclick="delGoal(${g.id})" style="background:rgba(255,255,255,0.85);border:none;border-radius:6px;padding:4px 7px;font-size:11px;cursor:pointer;color:#e8706a;font-weight:700;backdrop-filter:blur(4px);" title="Удалить">✕</button>
+        </div>
+      </div>
+      <div class="goal-prog-bar"><div class="goal-prog-fill" style="width:${g.progress}%;background:linear-gradient(90deg,${col},${col}aa)"></div></div>
+      <div class="goal-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="goal-title" style="margin-bottom:0">${g.name}</div>
+          <span class="goal-pct">${g.progress}%</span>
+        </div>
+        <div class="goal-meta">
+          <div class="goal-meta-item"><div class="goal-meta-label">Категория</div><div class="goal-meta-val">${g.cat||'—'}</div></div>
+          <div class="goal-meta-item"><div class="goal-meta-label">Приоритет</div><div class="goal-meta-val">${g.priority||'—'}</div></div>
+          <div class="goal-meta-item"><div class="goal-meta-label">Статус</div><div class="goal-meta-val">${g.status||'—'}</div></div>
+          <div class="goal-meta-item"><div class="goal-meta-label">Награда</div><div class="goal-meta-val">${g.reward||'—'}</div></div>
+        </div>
+        ${steps.length?`<div class="goal-steps">
+          ${steps.map((st,si)=>`<div class="goal-step" onclick="toggleStep(${gi},${si})">
+            <div class="goal-step-check ${st.done?'done':''}">${st.done?CHKS:''}</div>
+            <span class="goal-step-name ${st.done?'done':''}">${st.name}</span>
+          </div>`).join('')}
+        </div>`:''}
+        <div style="display:flex;align-items:center;gap:8px;margin-top:10px;">
+          <span style="font-size:10px;color:var(--ink3);white-space:nowrap;">прогресс:</span>
+          <input type="range" min="0" max="100" value="${g.progress}" style="flex:1;accent-color:${col};" onchange="updateProgress(${gi},this.value)" oninput="updateProgress(${gi},this.value)">
+          <span style="font-size:10px;color:var(--ink3);white-space:nowrap;">${g.progress}%</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+function toggleStep(gi,si){if(S.goals[gi]&&S.goals[gi].steps&&S.goals[gi].steps[si]){S.goals[gi].steps[si].done=!S.goals[gi].steps[si].done;}save();render();}
+function updateProgress(gi,v){if(S.goals[gi]){S.goals[gi].progress=parseInt(v);S.goals[gi].status=v>=100?'выполнено':'в процессе';}save();}
+function delGoal(id){if(!confirm('Удалить цель?'))return;S.goals=S.goals.filter(x=>x.id!==id);save();render();}
+function editGoal(id){
+  const g=S.goals.find(x=>x.id===id);if(!g)return;
+  const EMOJIS=['🌸','🎯','✨','🚀','📚','💪','🌙','🦋','🌺','🎨','💡','🏆'];
+  const emojis=EMOJIS.map(e=>`<option value="${e}" ${g.emoji===e?'selected':''}>${e}</option>`).join('');
+  const stepsText=(g.steps||[]).map(s=>s.name).join('\n');
+  const ov=document.createElement('div');ov.className='modal-ov';ov.id='modal';
+  ov.onclick=e=>{if(e.target===ov)closeModal();};
+  ov.innerHTML=`<div class="modal-box">
+    <div class="modal-title">✏️ Редактировать цель</div>
+    <div class="form-f-row">
+      <div class="form-f"><label>Эмодзи</label><select id="eg-emoji">${emojis}</select></div>
+      <div class="form-f"><label>Название</label><input id="eg-name" value="${g.name.replace(/"/g,'&quot;')}"/></div>
+    </div>
+    <div class="form-f-row">
+      <div class="form-f"><label>Категория</label><input id="eg-cat" value="${g.cat||''}"/></div>
+      <div class="form-f"><label>Приоритет</label><select id="eg-priority">
+        <option ${g.priority==='высокий'?'selected':''}>высокий</option>
+        <option ${g.priority==='средний'?'selected':''}>средний</option>
+        <option ${g.priority==='низкий'?'selected':''}>низкий</option>
+      </select></div>
+    </div>
+    <div class="form-f"><label>Награда</label><input id="eg-reward" value="${(g.reward||'').replace(/"/g,'&quot;')}"/></div>
+    <div class="form-f"><label>Уточнение / срок</label><input id="eg-sub" value="${(g.sub||'').replace(/"/g,'&quot;')}"/></div>
+    <div class="form-f"><label>Прогресс: <span id="eg-pv">${g.progress}</span>%</label>
+      <input type="range" id="eg-prog" min="0" max="100" value="${g.progress}" oninput="document.getElementById('eg-pv').textContent=this.value"/></div>
+    <div class="form-f"><label>Шаги (каждый с новой строки)</label>
+      <textarea id="eg-steps" style="min-height:80px">${stepsText}</textarea></div>
+    <div class="modal-acts">
+      <button class="btn-c" onclick="closeModal()">Отмена</button>
+      <button class="btn-s" onclick="saveEditGoal(${id})">Сохранить ✿</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  setTimeout(()=>{const f=ov.querySelector('input');if(f)f.focus();},80);
+}
+function saveEditGoal(id){
+  const g=S.goals.find(x=>x.id===id);if(!g)return;
+  const n=document.getElementById('eg-name').value.trim();if(!n)return;
+  const stepsRaw=(document.getElementById('eg-steps').value||'').split('\n').filter(s=>s.trim());
+  // сохраняем done-статусы существующих шагов
+  const oldSteps=g.steps||[];
+  const newSteps=stepsRaw.map((st,i)=>({id:i+1,name:st.trim(),done:oldSteps[i]?oldSteps[i].done:false}));
+  const p=parseInt(document.getElementById('eg-prog').value)||0;
+  g.name=n;g.emoji=document.getElementById('eg-emoji').value;
+  g.cat=document.getElementById('eg-cat').value.trim();
+  g.priority=document.getElementById('eg-priority').value;
+  g.reward=document.getElementById('eg-reward').value.trim();
+  g.sub=document.getElementById('eg-sub').value.trim();
+  g.progress=p;g.status=p>=100?'выполнено':'в процессе';
+  g.steps=newSteps;
+  closeModal();save();render();showToast('Цель обновлена ✿');
+}
+
+function rJournal(c){
+  if(!S.journal.length){c.innerHTML=`<div class="empty-st"><div class="empty-ic">📖</div><div class="empty-tx">Напиши свои мысли</div></div>`;return;}
+  c.innerHTML=S.journal.slice().reverse().map(e=>`
+    <div class="journal-entry" style="position:relative">
+      <div style="position:absolute;top:10px;right:10px;display:none;gap:4px;" class="j-actions">
+        <button class="card-act-btn del" onclick="delJournal(${e.id})">✕ удалить</button>
+      </div>
+      <div class="j-date">${CAL} ${e.date}</div>
+      <span class="j-mood">${e.mood}</span>
+      <div class="j-text">${e.text}</div>
+    </div>`).join('');
+  // show actions on hover via JS
+  c.querySelectorAll('.journal-entry').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{const a=el.querySelector('.j-actions');if(a)a.style.display='flex';});
+    el.addEventListener('mouseleave',()=>{const a=el.querySelector('.j-actions');if(a)a.style.display='none';});
+  });
+}
+function delJournal(id){if(!confirm('Удалить эту запись?'))return;S.journal=S.journal.filter(x=>x.id!==id);save();render();}
+
+function rIdeas(c){
+  if(!S.ideas.length){c.innerHTML=`<div class="empty-st"><div class="empty-ic">💡</div><div class="empty-tx">Пока пусто — добавь свою первую идею!</div></div>`;return;}
+  c.innerHTML=`<div class="ideas-grid">${S.ideas.map(n=>`
+    <div class="idea-card">
+      <div class="idea-actions">
+        <button class="idea-act-btn" onclick="editIdea(${n.id})" title="Редактировать">✏️</button>
+        <button class="idea-act-btn del" onclick="delIdea(${n.id})" title="Удалить">✕</button>
+      </div>
+      <span class="note-tag-chip" style="background:var(--goldl);color:var(--gold)">${n.tag}</span>
+      <div class="note-title">${n.title}</div>
+      <div class="note-body">${n.body}</div>
+      <div class="note-date">${n.date||''}</div>
+    </div>`).join('')}</div>`;
+}
+function delIdea(id){if(!confirm('Удалить эту идею?'))return;S.ideas=S.ideas.filter(x=>x.id!==id);save();render();}
+function editIdea(id){
+  const idea=S.ideas.find(x=>x.id===id);if(!idea)return;
+  const ov=document.createElement('div');ov.className='modal-ov';ov.id='modal';
+  ov.onclick=e=>{if(e.target===ov)closeModal();};
+  ov.innerHTML=`<div class="modal-box">
+    <div class="modal-title">✏️ Редактировать идею</div>
+    <div class="form-f"><label>Идея</label><input id="ei-title" value="${idea.title.replace(/"/g,'&quot;')}"/></div>
+    <div class="form-f"><label>Описание</label><textarea id="ei-body">${idea.body}</textarea></div>
+    <div class="form-f"><label>Тег</label><input id="ei-tag" value="${idea.tag}"/></div>
+    <div class="modal-acts">
+      <button class="btn-c" onclick="closeModal()">Отмена</button>
+      <button class="btn-s" onclick="saveEditIdea(${id})">Сохранить ✿</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  setTimeout(()=>{const f=ov.querySelector('input');if(f)f.focus();},80);
+}
+function saveEditIdea(id){
+  const idea=S.ideas.find(x=>x.id===id);if(!idea)return;
+  const t=document.getElementById('ei-title').value.trim();if(!t)return;
+  idea.title=t;idea.body=document.getElementById('ei-body').value.trim();idea.tag=document.getElementById('ei-tag').value.trim()||'идея';
+  closeModal();save();render();showToast('Идея обновлена ✿');
+}
+
+// ─── МОДАЛКА ───
+function openModal(){
+  const s=cur;let html='';
+  const today=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+  const colorOpts=Object.keys(COLORS).map(c=>`<option value="${c}">${c}</option>`).join('');
+  if(s==='tasks'){
+    html=`<div class="modal-title">✦ Новая задача</div>
+      <div class="form-f"><label>Задача</label><input id="f-name" placeholder="Что нужно сделать?"/></div>
+      <div class="form-f-row">
+        <div class="form-f"><label>Дедлайн</label><input id="f-due" placeholder="сегодня, пятница..."/></div>
+        <div class="form-f"><label>Тег</label><input id="f-tag" placeholder="работа, личное..."/></div>
+      </div>
+      <div class="form-f"><label>Цвет</label><select id="f-color">${colorOpts}</select></div>`;
+  }else if(s==='notes'){
+    html=`<div class="modal-title">✦ Новая заметка</div>
+      <div class="form-f"><label>Заголовок</label><input id="f-title" placeholder="Название"/></div>
+      <div class="form-f"><label>Текст</label><textarea id="f-body" placeholder="Подробнее..."></textarea></div>
+      <div class="form-f"><label>Тег</label><input id="f-tag" placeholder="проект, клиент..."/></div>`;
+  }else if(s==='goals'){
+    const emojis=GOAL_EMOJIS.map(e=>`<option value="${e}">${e}</option>`).join('');
+    html=`<div class="modal-title">✦ Новая цель</div>
+      <div class="form-f-row">
+        <div class="form-f"><label>Эмодзи</label><select id="f-emoji">${emojis}</select></div>
+        <div class="form-f"><label>Название</label><input id="f-name" placeholder="Моя цель"/></div>
+      </div>
+      <div class="form-f-row">
+        <div class="form-f"><label>Категория</label><input id="f-cat" placeholder="здоровье, работа..."/></div>
+        <div class="form-f"><label>Приоритет</label><select id="f-priority"><option>высокий</option><option>средний</option><option>низкий</option></select></div>
+      </div>
+      <div class="form-f"><label>Награда за выполнение</label><input id="f-reward" placeholder="Что получишь?"/></div>
+      <div class="form-f"><label>Уточнение / срок</label><input id="f-sub" placeholder="к лету, за 3 месяца..."/></div>
+      <div class="form-f"><label>Начальный прогресс: <span id="pv">0</span>%</label><input type="range" id="f-prog" min="0" max="100" value="0" oninput="document.getElementById('pv').textContent=this.value"/></div>
+      <div class="form-f"><label>Шаги (каждый с новой строки)</label><textarea id="f-steps" placeholder="Купить учебник&#10;Учить 30 мин в день&#10;Найти репетитора"></textarea></div>`;
+  }else if(s==='journal'){
+    html=`<div class="modal-title">✦ Новая запись</div>
+      <div class="form-f"><label>Мысли</label><textarea id="f-text" placeholder="Как прошёл день?..." style="min-height:120px"></textarea></div>
+      <div class="form-f"><label>Настроение</label><select id="f-mood"><option>😌 спокойно</option><option>😊 хорошо</option><option>🔥 энергично</option><option>😔 грустно</option><option>😤 раздражена</option><option>🤔 думаю</option><option>🥰 влюблена</option><option>💪 сильная</option></select></div>`;
+  }else if(s==='ideas'){
+    html=`<div class="modal-title">✦ Новая идея</div>
+      <div class="form-f"><label>Идея</label><input id="f-title" placeholder="Название"/></div>
+      <div class="form-f"><label>Описание</label><textarea id="f-body" placeholder="Подробнее..."></textarea></div>
+      <div class="form-f"><label>Тег</label><input id="f-tag" placeholder="творчество, бизнес..."/></div>`;
+  }
+  const ov=document.createElement('div');ov.className='modal-ov';ov.id='modal';
+  ov.onclick=e=>{if(e.target===ov)closeModal();};
+  ov.innerHTML=`<div class="modal-box">${html}<div class="modal-acts"><button class="btn-c" onclick="closeModal()">Отмена</button><button class="btn-s" onclick="saveForm()">Сохранить ✿</button></div></div>`;
+  document.body.appendChild(ov);
+  setTimeout(()=>{const f=ov.querySelector('input,textarea');if(f)f.focus();},80);
+}
+function closeModal(){const m=document.getElementById('modal');if(m)m.remove();}
+function saveForm(){
+  const s=cur;
+  const today=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+  if(s==='tasks'){
+    const n=document.getElementById('f-name').value.trim();if(!n)return;
+    const nid=S.tasks.length?Math.max(...S.tasks.map(x=>x.id))+1:1;
+    S.tasks.push({id:nid,name:n,done:false,due:document.getElementById('f-due').value.trim(),tag:document.getElementById('f-tag').value.trim(),color:document.getElementById('f-color').value});
+  }else if(s==='notes'){
+    const t=document.getElementById('f-title').value.trim();if(!t)return;
+    const nid=S.notes.length?Math.max(...S.notes.map(x=>x.id))+1:1;
+    S.notes.push({id:nid,title:t,body:document.getElementById('f-body').value.trim(),tag:document.getElementById('f-tag').value.trim()||'заметка',date:today});
+  }else if(s==='goals'){
+    const n=document.getElementById('f-name').value.trim();if(!n)return;
+    const nid=S.goals.length?Math.max(...S.goals.map(x=>x.id))+1:1;
+    const stepsRaw=(document.getElementById('f-steps').value||'').split('\n').filter(s=>s.trim());
+    const steps=stepsRaw.map((st,i)=>({id:i+1,name:st.trim(),done:false}));
+    const p=parseInt(document.getElementById('f-prog').value)||0;
+    S.goals.push({id:nid,name:n,emoji:document.getElementById('f-emoji').value,cat:document.getElementById('f-cat').value.trim(),priority:document.getElementById('f-priority').value,reward:document.getElementById('f-reward').value.trim(),sub:document.getElementById('f-sub').value.trim(),progress:p,status:p>=100?'выполнено':'в процессе',steps});
+  }else if(s==='journal'){
+    const t=document.getElementById('f-text').value.trim();if(!t)return;
+    const nid=S.journal.length?Math.max(...S.journal.map(x=>x.id))+1:1;
+    S.journal.push({id:nid,text:t,date:today,mood:document.getElementById('f-mood').value});
+  }else if(s==='ideas'){
+    const t=document.getElementById('f-title').value.trim();if(!t)return;
+    const nid=S.ideas.length?Math.max(...S.ideas.map(x=>x.id))+1:1;
+    S.ideas.push({id:nid,title:t,body:document.getElementById('f-body').value.trim(),tag:document.getElementById('f-tag').value.trim()||'идея',date:today});
+  }
+  closeModal();save();render();showToast('Сохранено ✿');
+}
+
+function showToast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2100);}
+function toggleSB(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sb-ov').classList.toggle('open');}
+function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sb-ov').classList.remove('open');}
+
+updateBadges();
+go('dash');
+// при старте загружаем облачные данные (если есть storage API)
+if(typeof window.storage!=='undefined'){
+  loadFromCloud();
+}
+</script>
+</body>
+</html>
